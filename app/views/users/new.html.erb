@@ -1,0 +1,44 @@
+<div class="auth-container animate__animated animate__fadeIn">
+  <h2 class="auth-title">Crear Cuenta</h2>
+
+  <%= form_with(model: @user, url: register_path, local: true, class: "auth-form") do |form| %>
+    <% if @user.errors.any? %>
+      <div class="alert alert-danger alert-dismissible fade show">
+        <h5 class="mb-2">Por favor corrige los siguientes errores:</h5>
+        <ul class="mb-0">
+          <% @user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    <% end %>
+
+    <div class="mb-3">
+      <%= form.label :name, "Nombre completo", class: "form-label" %>
+      <%= form.text_field :name, class: "form-control", placeholder: "Ej: Juan Pérez" %>
+    </div>
+
+    <div class="mb-3">
+      <%= form.label :email, "Correo electrónico", class: "form-label" %>
+      <%= form.email_field :email, class: "form-control", placeholder: "tu@email.com" %>
+    </div>
+
+    <div class="mb-3">
+      <%= form.label :password, "Contraseña", class: "form-label" %>
+      <%= form.password_field :password, class: "form-control", placeholder: "••••••••" %>
+      <div class="form-text">Mínimo 8 caracteres con mayúsculas, minúsculas y números</div>
+    </div>
+
+    <div class="mb-3">
+      <%= form.label :password_confirmation, "Confirmar contraseña", class: "form-label" %>
+      <%= form.password_field :password_confirmation, class: "form-control", placeholder: "••••••••" %>
+    </div>
+
+    <%= form.submit "Registrarse", class: "auth-btn btn-register" %>
+
+    <div class="auth-links mt-3">
+      <%= link_to "¿Ya tienes cuenta? Inicia sesión", login_path %>
+    </div>
+  <% end %>
+</div>

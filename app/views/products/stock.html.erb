@@ -1,0 +1,66 @@
+<div class="container-fluid mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Control de Stock</h2>
+    <%= link_to new_product_path, class: "btn btn-primary" do %>
+      <i class="bi bi-plus-circle"></i> Nuevo Producto
+    <% end %>
+  </div>
+
+  <div class="card shadow">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-striped table-hover">
+          <thead class="table-dark">
+            <tr>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Precio Público</th>
+              <th>Precio Oferta</th>
+              <th>Stock</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @products.each do |product| %>
+              <tr>
+                <td><%= product.name %></td>
+                <td><%= product.category %></td>
+                <td><%= number_to_currency(product.public_price, unit: "$") %></td>
+                <td>
+                  <% if product.offer_price && product.offer_price > 0 %>
+                    <span class="text-success"><%= number_to_currency(product.offer_price, unit: "$") %></span>
+                  <% else %>
+                    -
+                  <% end %>
+                </td>
+                <td>
+                  <span class="badge <%= product.stock < 5 ? 'bg-danger' : product.stock < 10 ? 'bg-warning' : 'bg-success' %>">
+                    <%= product.stock %>
+                  </span>
+                </td>
+                <td>
+                  <% if product.stock < 5 %>
+                    <span class="text-danger">Bajo Stock</span>
+                  <% elsif product.stock < 10 %>
+                    <span class="text-warning">Stock Medio</span>
+                  <% else %>
+                    <span class="text-success">Stock Suficiente</span>
+                  <% end %>
+                </td>
+                <td>
+                  <%= link_to edit_product_path(product), class: "btn btn-sm btn-outline-primary" do %>
+                    <i class="bi bi-pencil"></i>
+                  <% end %>
+                  <%= link_to product, method: :delete, data: { confirm: '¿Estás seguro?' }, class: "btn btn-sm btn-outline-danger" do %>
+                    <i class="bi bi-trash"></i>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

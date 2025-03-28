@@ -1,0 +1,119 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-8 mx-auto">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">Nuevo Producto</h4>
+        </div>
+        <div class="card-body">
+          <%= form_with(model: @product, local: true) do |form| %>
+            <% if @product.errors.any? %>
+              <div class="alert alert-danger">
+                <h5>Corrige los siguientes errores:</h5>
+                <ul>
+                  <% @product.errors.full_messages.each do |message| %>
+                    <li><%= message %></li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <%= form.label :name, "Nombre del Producto", class: "form-label" %>
+                <%= form.text_field :name, class: "form-control", required: true %>
+              </div>
+              <div class="col-md-6">
+                <%= form.label :category, "Categoría", class: "form-label" %>
+                <%= form.select :category, options_for_select(['Medicamento', 'Cuidado Personal', 'Bebé', 'Belleza', 'Otros']), {}, { class: "form-select" } %>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <%= form.label :detail, "Detalle del Producto", class: "form-label" %>
+              <%= form.text_area :detail, class: "form-control", rows: 3 %>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-4">
+                <%= form.label :public_price, "Precio Público", class: "form-label" %>
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  <%= form.number_field :public_price, step: 0.01, class: "form-control", required: true %>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <%= form.label :unit_price, "Precio Unitario", class: "form-label" %>
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  <%= form.number_field :unit_price, step: 0.01, class: "form-control", required: true %>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <%= form.label :offer_price, "Precio con Oferta", class: "form-label" %>
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  <%= form.number_field :offer_price, step: 0.01, class: "form-control" %>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <%= form.label :iva, "IVA", class: "form-label" %>
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  <%= form.number_field :iva, step: 0.01, class: "form-control", readonly: true %>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <%= form.label :subtotal, "Subtotal", class: "form-label" %>
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  <%= form.number_field :subtotal, step: 0.01, class: "form-control", readonly: true %>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <%= form.label :stock, "Stock Inicial", class: "form-label" %>
+              <%= form.number_field :stock, class: "form-control", min: 0 %>
+            </div>
+
+            <div class="d-grid gap-2">
+              <%= form.submit "Guardar Producto", class: "btn btn-primary" %>
+              <%= link_to "Cancelar", products_path, class: "btn btn-outline-secondary" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Calcula automáticamente IVA y subtotal cuando cambia el precio
+  document.addEventListener('DOMContentLoaded', function() {
+    const publicPrice = document.getElementById('product_public_price');
+    const offerPrice = document.getElementById('product_offer_price');
+    const ivaField = document.getElementById('product_iva');
+    const subtotalField = document.getElementById('product_subtotal');
+    
+    function calculateTotals() {
+      const price = offerPrice.value && parseFloat(offerPrice.value) > 0 ? 
+                   parseFloat(offerPrice.value) : 
+                   parseFloat(publicPrice.value);
+      
+      if (!isNaN(price)) {
+        const iva = price * 0.21;
+        const subtotal = price + iva;
+        
+        ivaField.value = iva.toFixed(2);
+        subtotalField.value = subtotal.toFixed(2);
+      }
+    }
+    
+    publicPrice.addEventListener('change', calculateTotals);
+    offerPrice.addEventListener('change', calculateTotals);
+  });
+</script>

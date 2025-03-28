@@ -1,0 +1,195 @@
+<div class="container-fluid mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Panel de Control</h2>
+    <div class="text-muted">
+      <%= Date.today.strftime("%d/%m/%Y") %>
+    </div>
+  </div>
+  
+  <!-- Tarjetas de Resumen -->
+  <div class="row mb-4">
+    <!-- Tarjeta de Productos con Bajo Stock -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-danger shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                Productos con Bajo Stock (<10)
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                <%= @low_stock_products.count %>
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="bi bi-exclamation-triangle-fill text-danger fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta de Ventas Recientes -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-success shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                Ventas Recientes
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                <%= @recent_sales.count %>
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="bi bi-cash-stack text-success fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta de Productos Registrados -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-info shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                Total de Productos
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                <%= Product.count %>
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="bi bi-box-seam text-info fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta de Stock Promedio -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-warning shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                Stock Promedio
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                <%= Product.average(:stock).to_i %>
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="bi bi-clipboard-data text-warning fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección de Productos con Bajo Stock -->
+  <div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center bg-white">
+      <h6 class="m-0 font-weight-bold text-danger">
+        <i class="bi bi-exclamation-triangle-fill"></i> Productos con Bajo Stock
+      </h6>
+      <%= link_to stock_products_path, class: "btn btn-sm btn-outline-danger" do %>
+        <i class="bi bi-boxes"></i> Ver Todo el Stock
+      <% end %>
+    </div>
+    <div class="card-body">
+      <% if @low_stock_products.any? %>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover table-sm">
+            <thead class="thead-light">
+              <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Stock Actual</th>
+                <th>Precio Unitario</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @low_stock_products.each do |product| %>
+                <tr>
+                  <td><%= product.name %></td>
+                  <td><%= product.category %></td>
+                  <td>
+                    <span class="badge <%= product.stock < 5 ? 'bg-danger' : 'bg-warning' %>">
+                      <%= product.stock %> unidades
+                    </span>
+                  </td>
+                  <td><%= number_to_currency(product.price, unit: "$", precision: 2) %></td>
+                  <td>
+                    <%= link_to edit_product_path(product), class: "btn btn-sm btn-outline-primary" do %>
+                      <i class="bi bi-pencil-square"></i> Editar
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="alert alert-success mb-0">
+          <i class="bi bi-check-circle-fill"></i> Todos los productos tienen stock suficiente.
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Sección de Últimas Ventas -->
+  <div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center bg-white">
+      <h6 class="m-0 font-weight-bold text-primary">
+        <i class="bi bi-clock-history"></i> Últimas Ventas
+      </h6>
+      <%= link_to sales_path, class: "btn btn-sm btn-outline-primary" do %>
+        <i class="bi bi-list-ul"></i> Ver Todas las Ventas
+      <% end %>
+    </div>
+    <div class="card-body">
+      <% if @recent_sales.any? %>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover table-sm">
+            <thead class="thead-light">
+              <tr>
+                <th>Fecha</th>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Total</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @recent_sales.each do |sale| %>
+                <tr>
+                  <td><%= sale.date.strftime("%d/%m/%Y") %></td>
+                  <td><%= sale.product.name %></td>
+                  <td><%= sale.quantity %></td>
+                  <td><%= number_to_currency(sale.total, unit: "$", precision: 2) %></td>
+                  <td>
+                    <%= link_to sale_path(sale), class: "btn btn-sm btn-outline-info" do %>
+                      <i class="bi bi-eye-fill"></i> Detalles
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="alert alert-info mb-0">
+          <i class="bi bi-info-circle-fill"></i> No hay ventas registradas recientemente.
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
